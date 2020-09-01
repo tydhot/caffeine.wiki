@@ -1,7 +1,7 @@
 * [首页](Home)
 * **缓存**
    * [添加](添加)
-   * [驱逐](Eviction)
+   * [驱逐](驱逐)
    * [移除](Removal)
    * [刷新](Refresh)
    * [Writer](Writer)
