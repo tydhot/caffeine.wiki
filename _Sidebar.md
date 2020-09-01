@@ -2,7 +2,7 @@
 * **缓存**
    * [添加](添加)
    * [驱逐](驱逐)
-   * [移除](Removal)
+   * [移除](移除)
    * [刷新](Refresh)
    * [Writer](Writer)
    * [统计](Statistics)
