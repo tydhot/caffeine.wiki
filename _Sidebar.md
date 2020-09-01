@@ -3,7 +3,7 @@
    * [添加](添加)
    * [驱逐](驱逐)
    * [移除](移除)
-   * [刷新](Refresh)
+   * [刷新](刷新)
    * [Writer](Writer)
    * [统计](Statistics)
    * [清理](Cleanup)
