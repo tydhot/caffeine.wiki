@@ -1,26 +1,26 @@
-* [Home](Home)
-* **Caches**
-   * [Population](Population)
-   * [Eviction](Eviction)
-   * [Removal](Removal)
-   * [Refresh](Refresh)
+* [首页](Home)
+* **缓存**
+   * [添加](Population)
+   * [驱逐](Eviction)
+   * [移除](Removal)
+   * [刷新](Refresh)
    * [Writer](Writer)
-   * [Statistics](Statistics)
-   * [Cleanup](Cleanup)
-   * [Policy](Policy)
-   * [Testing](Testing)
+   * [统计](Statistics)
+   * [清理](Cleanup)
+   * [策略](Policy)
+   * [测试](Testing)
    * [Faq](Faq)
-* **Extensions**
+* **扩展**
    * [Simulator](Simulator)
    * [JCache](JCache)
    * [Guava](Guava)
-* **Migrating**
+* **迁移**
    * [Guava](Guava)
    * [CLHM](ConcurrentLinkedHashMap)
-* **Performance**
-   * [Design](Design)
-   * [Efficiency](Efficiency)
-   * [Benchmarks](Benchmarks)
-   * [Memory Overhead](Memory-overhead)
-* [Roadmap](Roadmap)
-* [How to Contribute](Contribute)
+* **性能**
+   * [设计](Design)
+   * [效率](Efficiency)
+   * [基准](Benchmarks)
+   * [内存开销](Memory-overhead)
+* [迭代规划](Roadmap)
+* [如何贡献](Contribute)
