@@ -1,0 +1,1 @@
+[Moved](https://github.com/ben-manes/caffeine/wiki/Queues) during wiki reorganization.
