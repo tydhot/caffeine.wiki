@@ -15,7 +15,7 @@ Caffeine提供了灵活的构造器去创建一个拥有下列特性的缓存：
 
 为了提高集成度，扩展模块提供了[JSR-107 JCache](JCache) 和[Guava](Guava)适配器。JSR-107规范了基于Java 6的API，在牺牲了功能和性能的代价下减少特定于厂商的代码。Guava的Cache是Caffeine的原型库并且适配器提供了简单的迁移策略。  
 
-我们很欢迎你的贡献。请阅读 [设计文档][design-doc], [开发者指引文档][contribute], 和 [迭代规划](https://github.com/ben-manes/caffeine/wiki/Roadmap)。
+我们很欢迎你的贡献。请阅读 [设计文档][design-doc], [开发者指引文档][contribute], 和 [开发路线图](https://github.com/ben-manes/caffeine/wiki/Roadmap)。
 
 [guava]: https://github.com/google/guava
 [clhm]: https://code.google.com/p/concurrentlinkedhashmap

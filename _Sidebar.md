@@ -11,7 +11,7 @@
    * [测试](测试)
    * [Faq](Faq)
 * **扩展**
-   * [Simulator](Simulator)
+   * [模拟测试](模拟测试)
    * [JCache](JCache)
    * [Guava](Guava)
 * **迁移**
@@ -22,5 +22,5 @@
    * [效率](Efficiency)
    * [基准](Benchmarks)
    * [内存开销](Memory-overhead)
-* [迭代规划](Roadmap)
+* [开发路线图](Roadmap)
 * [如何贡献](Contribute)
