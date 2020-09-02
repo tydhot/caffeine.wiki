@@ -2,54 +2,54 @@
 LoadingCache<Key, Graph> graphs = Caffeine.newBuilder()
   .writer(new CacheWriter<Key, Graph>() {
     @Override public void write(Key key, Graph graph) {
-      // write to storage or secondary cache
+      // 持久化或者次级缓存
     }
     @Override public void delete(Key key, Graph graph, RemovalCause cause) {
-      // delete from storage or secondary cache
+      // 从持久化或者次级缓存中删除
     }
   })
   .build(key -> createExpensiveGraph(key));
 ```
 
-`CacheWriter` allows the cache to act as a facade to the underlying resource and, when combined with a `CacheLoader`, all reads and writes can propagate through the cache. Writers expand the atomic operation on the cache to include synchronizing with an external resource. This means that the cache will block subsequent mutative operations for the entry and reads will return the previous value until the write completes. If the writer fails then the mapping is left unchanged and the exception propagates to the caller.
+`CacheWriter`给缓存提供了充当底层资源的门面的能力，当其与`CacheLoader`一起使用的时候，所有的读和写操作都可以通过缓存向下传播。Writers提供了原子性的操作，包括从外部资源同步的场景。这意味着在缓存中，当一个key的写入操作在完成之前，后续其他写操作都是阻塞的，同时在这段时间内，尝试获取这个key对应的缓存元素的时候获取到的也将都是旧值。如果写入失败那么之前的旧值将会被保留同时异常将会被传播给调用者。 
 
-The `CacheWriter` is notified when an entry is created, mutated, or removed. A mapping that is loaded (e.g. `LoadingCache.get`), reloaded (e.g. `LoadingCache.refresh`), or computed (e.g. `Map.computeIfPresent`) is not communicated.
+`CacheWriter`将会在缓存元素被创建，更新或者移除的时候被触发。但是当一个映射被加载(比如`LoadingCache.get`)，重载 (比如`LoadingCache.refresh`)，或者生成 (比如 `Map.computeIfPresent`) 的时候将不会被触发。
 
-Note that the `CacheWriter` may not be used in conjunction with `weak keys` or `AsyncLoadingCache`.
+`CacheWriter` 将不能与 `weak keys` 或者`AsyncLoadingCache`在一起使用。
 
-### Possible Use-Cases
-`CacheWriter` is an extension point for complex workflows that require an external resource to observe the sequential order of changes for a given key. These usages are supported by Caffeine, but not natively built-in.
+### 可能的使用场景
+在复杂的工作流中，当外部资源对key的操作变更顺序有要求的时候，`CacheWriter`可以作为其的一个扩展点。Caffeine可以支持以下几种场景，但是并不是原生支持。
 
-#### Write Modes
+#### 写模式
 
-A `CacheWriter` may be used to implement a write-through or write-back cache.
+一个`CacheWriter`可以用来实现write-through和write-back两种模式的缓存。
 
-In a *write-through cache* the operations are performed synchronously and the cache will only be updated if the writer completes successfully. This avoids race conditions where the resource and cache are updated as independent atomic operations.
+在一个*write-through*模式下的缓存里，操作都将是同步的并且缓存的变更只有在Writer中更新成功才会生效。这避免了缓存更新与外部资源更新都是独立的原子操作的时候的资源竞争。
 
-In a *write-back cache* the operation to the external resource is performed asynchronously after the cache has been updated. This improves write throughput at the risk of data inconsistency, such as leaving invalid state in the cache if the write fails. This approach may be useful to delay writes until a specific time, limit the write rate, or batch write operations.
+在一个*write-back*模式下的缓存里，在缓存更新之后将会异步执行外部数据源的更新。这会增加数据不一致性的危险，比如在外部数据源更新失败的情况下缓存里的数据将会变得非法。这种方式在一定时间后延迟写，控制写的速率和批量写的场景下将会十分有效。 
 
-A write-back extension might implement some or all of the following features:
-- Batching and coalescing the operations
-- Delaying the operations until a time window
-- Performing a batch prior to a periodic flush if it exceeds a threshold size
-- Loading from the write-behind buffer if the operations have not yet been flushed
-- Handling retrials, rate limiting, and concurrency depending on the the characteristics of the external resource
+write-back模式下可以实现以下几种特性：  
+- 批量和合并操作    
+- 延迟操作指定的时间窗口   
+- 如果批处理的数据量超过阈值大小，那么将在定期刷新之前提前执行批处理操作   
+- 如果外部资源操作还没有刷新，则从write-behind缓存当中加载数据    
+- 根据外部资源的特性控制重试，速率和并发度    
 
-See [write-behind-rxjava][write-behind-rxjava] for a simple example using [RxJava][rxjava].
+可以通过查看这个 [write-behind-rxjava][write-behind-rxjava] 使用了[RxJava][rxjava]的简单demo来进行参考。
 
-#### Layering
+#### 分层
 
-A `CacheWriter` may be used to integrate multiple caching layers.
+一个`CacheWriter` 可以用来整合多级缓存。
 
-A *layered cache* loads from and writes to an external cache that is backed by the system of record. This allows having a small fast cache that falls back to slow large cache. Typical tiers are off-heap, file-based, and remote caches.
+*layered cache* 多级缓存支持从一个数据系统所支持的外部缓存中加载和写入。这允许有一个可以回落数据到大数据量但是速度较慢的大缓存中的小数据量也更快的小缓存。典型的多级缓存包含堆外缓存，基于文件的缓存和远程的缓存。 
 
-A *victim cache* is a layering variant where the evicted entries are written to the secondary cache. The `delete(K, V, RemovalCause)` allows for inspecting why the entry was removed and reacting accordingly.
+*victim cache* 是多级缓存的一种变种，它将把被驱逐的数据写入到二级缓存当中去。 `delete(K, V, RemovalCause)`方法支持查看被移除缓存的具体信息和移除原因。  
 
-#### Synchronous Listeners
+#### 同步监听器
 
-A `CacheWriter` may be used to publish to synchronous listeners.
+`CacheWriter` 可以用来作为发布同步监听器使用。
 
-A *synchronous listener* receives event notifications in the order that the operations occur on the cache for a given key. The listener may either block the cache operation or queue the event to be performed asynchronously. This type of listener is most often used for replication or constructing a distributed cache.
+一个*synchronous listener* 同步监听器将会按照指定key的操作顺序接收到相应的事件。这个监听器可以用来阻塞该操作也可以把这次操作事件投入到队列中被异步处理。这种类型的监听器可以用来作为备份或者构造一个分布式缓存。    
 
 [rxjava]: https://github.com/ReactiveX/RxJava
 [write-behind-rxjava]: https://github.com/ben-manes/caffeine/tree/master/examples/write-behind-rxjava
