@@ -5,7 +5,7 @@
    * [移除](移除)
    * [刷新](刷新)
    * [Writer](Writer)
-   * [统计](Statistics)
+   * [统计](统计)
    * [清理](Cleanup)
    * [策略](Policy)
    * [测试](Testing)
