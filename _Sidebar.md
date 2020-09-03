@@ -19,7 +19,7 @@
    * [CLHM](ConcurrentLinkedHashMap)
 * **性能**
    * [设计](设计)
-   * [效率](Efficiency)
+   * [效率](效率)
    * [基准](Benchmarks)
    * [内存开销](Memory-overhead)
 * [开发路线图](Roadmap)
