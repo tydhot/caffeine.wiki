@@ -18,7 +18,7 @@
    * [Guava](Guava)
    * [CLHM](ConcurrentLinkedHashMap)
 * **性能**
-   * [设计](Design)
+   * [设计](设计)
    * [效率](Efficiency)
    * [基准](Benchmarks)
    * [内存开销](Memory-overhead)
