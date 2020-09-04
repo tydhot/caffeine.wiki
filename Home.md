@@ -4,7 +4,7 @@ Caffeine是一个基于Java8开发的提供了[近乎最佳][efficiency]命中�
 
 Caffeine提供了灵活的构造器去创建一个拥有下列特性的缓存：   
  * [自动加载][population]元素到缓存当中，异步加载的方式也可供选择    
- * 当达到最大容量的时候可以使用基于 [最近和频率][efficiency]的算法进行[基于容量的驱逐][size] 
+ * 当达到最大容量的时候可以使用基于[就近度和频率][efficiency]的算法进行[基于容量的驱逐][size] 
  * 将根据缓存中的元素上一次访问或者被修改的时间进行[基于过期时间的驱逐][time]     
  * 当向缓存中一个已经过时的元素进行访问的时候将会进行[异步刷新][refresh]    
  * key将自动被 [弱引用][reference]所封装     
@@ -29,6 +29,6 @@ Caffeine提供了灵活的构造器去创建一个拥有下列特性的缓存：
 [reference]: https://github.com/tydhot/caffeine/wiki/驱逐#基于引用
 [listener]: https://github.com/tydhot/caffeine/wiki/移除
 [writer]: https://github.com/tydhot/caffeine/wiki/Writer
-[statistics]: https://github.com/tydhots/caffeine/wiki/统计
+[statistics]: https://github.com/tydhot/caffeine/wiki/统计
 [design-doc]: https://github.com/tydhot/caffeine/wiki/设计
 [contribute]: https://github.com/tydhot/caffeine/wiki/贡献代码
