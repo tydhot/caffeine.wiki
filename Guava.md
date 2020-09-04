@@ -1,74 +1,61 @@
 ```java
-// Guava's LoadingCache interface
+// Guava的LoadingCache接口
 LoadingCache<Key, Graph> graphs = CaffeinatedGuava.build(
     Caffeine.newBuilder().maximumSize(10_000),
-    new CacheLoader<Key, Graph>() { // Guava's CacheLoader
+    new CacheLoader<Key, Graph>() { // Guava'的CacheLoader
         @Override public Graph load(Key key) throws Exception {
           return createExpensiveGraph(key);
         }
     });
 ```
 
-#### API compatibility
+#### API兼容性
 
-Caffeine provides an adapter to expose its caches using Guava's interfaces. These adapters provide
-the same API contract with the implementation caveats below. Where possible Guava like behavior is 
-emulated and validated with a port of Guava's test suite.
+Caffeine 提供了适配器使缓存暴露Guava接口。这些适配器提供与Guava 相同的API规范。这些模仿Guava的操作已经经过Guava的测试组组件验证。      
 
-When transitioning to Caffeine's interfaces, please note that while the two caches have similar
-method names the behavior may be slightly different. Please consult the JavaDoc to compare usages
-more thoroughly.
+当迁移至Caffeine的接口的时候，记得注意虽然两个缓存之间可能存在相同名字的方法但是操作完全不同。请更仔细彻底的通过JavaDoc比较两者的用法。     
 
-#### Maximum size (or weighted size)
+#### 最大容量 (或总权重)
 
-Guava will evict prior to reaching the maximum size using the LRU algorithm. Caffeine will evict once the threshold has been crossed using the Window TinyLFU algorithm.
+Guava将通过LRU算法在到达最大容量之前就开始进行驱逐。Caffeine将通过Window TinyLFU算法在超过阈值之后进行清除。     
 
-#### Immediate expiration
+#### 立即过期
 
-Guava converts immediate expiration (`expireAfterAccess(0, timeUnit)` and 
-`expireAfterWrite(0, timeUnit)`) into the setting maximum size equals zero. This results in the
-removal notification supplying the size as the cause for removal instead of expiration. Caffeine
-correctly identifies expiration as the removal cause.
+Guava 通过将最大容量设置为0的方式达到使缓存中的元素立即过期(`expireAfterAccess(0, timeUnit)` 和 
+`expireAfterWrite(0, timeUnit)`)的效果。这在移除通知中的移除原因显示是由于容量而不是过期。Caffeine 则在移除原因中明确了是由于过期的原因。     
 
-#### Replacement notification
+#### 替换通知
 
-Guava notifies the removal listener when the entry's value is replaced for any reason. Caffeine does not notify on reference equality of the previous and replacement value.
+Guava中的元素被以任何原因替换的时候移除监听器都将收到通知。Caffeine 将不会通知相同引用性下的新旧值替换。      
 
-#### Invalidation with concurrent computations
+#### 失效正在生成计算的元素
 
-Guava will ignore entries during invalidation while they are still being computed. In Caffeine each entry being invalidated will block the caller until it has finished computing and will then be removed. However, computing entries may be skipped by an `invalidateAll()` due to those keys being suppressed by the underlying hash table. If an asynchronous cache is used instead then invalidation is non-blocking as the incomplete future will be removed and the removal notification delegated to the computing thread.
+当元素正在生成计算中的时候，Guava将会忽略将其失效的请求。在Caffeine中的做法则是阻塞发起失效请求的线程直到生成计算结束，再将其移除。但是， 当通过`invalidateAll()`批量失效一批正在计算的元素的时候，可能由于底层hash表的抑制，导致这批元素的生成计算被直接跳过。当使用异步缓存的时候，失效操作将不会阻塞，而是直接移除缓存中的future，并由执行生成计算的线程发出移除通知。      
 
-#### Asynchronous maintenance
+#### 异步维护
 
-Guava amortizes maintenance work on the calling thread during read and write operations. Caffeine delegates this periodic maintenance to the configured executor (default: `ForkJoinPool.commonPool()`). An explicit `cleanUp()` is invoked on the calling thread.
+Guava 将在读写操作中分摊缓存中的维护操作。Caffeine 将通过配置的executor(默认: `ForkJoinPool.commonPool()`) 周期性地执行维护操作。也可以在调用线程中通过`cleanUp()`方法进行执行。      
 
-#### Asynchronous notifications
+#### 异步通知
 
-Guava processes removal notifications from a queue that any calling thread may take from. Caffeine
-delegates to the configured executor (default: `ForkJoinPool.commonPool()`).
+Guava从队列中处理驱逐通知，任何一个调用线程都可以从这个队列中获取驱逐通知。Caffeine则交给配置的executor 去执行(默认: `ForkJoinPool.commonPool()`)。     
 
-#### Asynchronous refresh
+#### 异步刷新
 
-Guava recomputes an entry on the thread requesting a refresh. Caffeine delegates to the configured
-executor (default: `ForkJoinPool.commonPool()`).
+Guava 在请求刷新的线程中执行一个元素的重新生成计算。Caffeine则交给配置的executor 去执行(默认: `ForkJoinPool.commonPool()`)。      
 
-#### Computing null values
+#### 生成计算结果为null
 
-Guava throws an exception when a null value has been computed and retains the entry if due to a
-refresh. Caffeine returns the null value and, if the computation was due to a refresh, removes the
-entry. If the Guava adapters are used, Caffeine will behave as Guava does if built with a Guava
-`CacheLoader`.
+Guava生成计算元素的如果是null将会抛出异常，同时如果是在刷新的过程中出现这种情况，将会在缓存中保留这个元素。Caffeine 会直接返回null，如果实在刷新的过程中生成了null将会从缓存中移除这个元素。在使用了Guava适配器的情况下，Caffeine如果使用了Guava 的 `CacheLoader`接口的话将会选择和Guava一样的处理措施。       
 
-#### Computing as a Map
+#### Map的生成计算方法
 
-Guava versions prior to 21.0 inherit the non-atomic `ConcurrentMap` default methods (`compute`, `computeIfAbsent`, `computeIfPresent`, and `merge`). Caffeine implements atomic versions of these Java 8 additions.
+Guava在21.0版本之前所继承`ConcurrentMap`的默认方法(`compute`，`computeIfAbsent`，`computeIfPresent`和 `merge`)都是非原子性的。Caffeine实现了这些Java8新增功能的原子操作。    
 
-#### CacheStats
+#### 缓存统计
 
-Guava's `CacheStats.loadExceptionCount()` and `CacheStats.loadExceptionRate()` are renamed to
-`CacheStats.loadFailureCount()` and `CacheStats.loadFailureRate()` respectively in Caffeine. This
-change is due to null computed values being treated as load failures and not as exceptions.
+Guava中`CacheStats.loadExceptionCount()`和`CacheStats.loadExceptionRate()`方法在Caffeine中被重命名为`CacheStats.loadFailureCount()`和`CacheStats.loadFailureRate()`。因为在Caffeine生成计算结果null的时候将会被视为加载失败而不是当作异常处理。      
 
-#### Android & GWT compatibility
+#### Android 和 GWT 的兼容性
 
-Caffeine does not provide compatibility due to those platforms not supporting Java 8.
+由于Caffeine对Java8的要求，将不兼容不支持Java8的平台。   
