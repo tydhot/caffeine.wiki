@@ -23,4 +23,4 @@
    * [基准测试](Benchmarks)
    * [内存开销](Memory-overhead)
 * [开发路线图](Roadmap)
-* [如何贡献](Contribute)
+* [贡献代码](Contribute)
