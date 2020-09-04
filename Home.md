@@ -21,7 +21,7 @@ Caffeine提供了灵活的构造器去创建一个拥有下列特性的缓存：
 [clhm]: https://code.google.com/p/concurrentlinkedhashmap
 [guava-cache]: https://code.google.com/p/guava-libraries/wiki/CachesExplained
 [concurrent-map]: https://docs.oracle.com/javase/8/docs/api/java/util/concurrent/ConcurrentMap.html
-[population]: https://github.com/ben-manes/caffeine/wiki/Population
+[population]: https://github.com/tydhot/caffeine/wiki/添加
 [size]: https://github.com/ben-manes/caffeine/wiki/Eviction#size-based
 [efficiency]: https://github.com/ben-manes/caffeine/wiki/Efficiency
 [time]: https://github.com/ben-manes/caffeine/wiki/Eviction#time-based
